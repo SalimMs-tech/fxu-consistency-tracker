@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Fxu Consistency Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--text:#edf3fb;--muted:#9eacc0;--line:#2a3a52;--green:#35c98a;--blue:#78a9f5;--amber:#f0bd65;--red:#f17d7d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#09111e 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}.top{padding:25px 4px 16px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:800}.top h1{font-size:29px;line-height:1.1;margin:8px 0}.sub{color:var(--muted);font-size:14px}
+.card{background:rgba(19,30,48,.97);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 10px 30px #0002}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.big{font-size:30px;font-weight:800;letter-spacing:-1px}.muted,.small{color:var(--muted)}.small{font-size:12px}
+.pill{border-radius:99px;background:#20324a;padding:6px 10px;color:#c5d5e8;font-size:11px;font-weight:700;white-space:nowrap}
+.progress{height:9px;background:#26364c;border-radius:20px;overflow:hidden;margin:13px 0 8px}.progress>div{height:100%;background:var(--green);width:0%;transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:12px;border-radius:13px}.stat strong{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 8px}
+label{display:block;font-size:13px;color:#c8d4e4;margin:12px 0 6px}
+input,select,textarea{width:100%;border:1px solid #34465f;background:#0d1727;color:var(--text);border-radius:11px;padding:12px;font:inherit;font-size:15px}
+textarea{min-height:70px;resize:vertical}
+.btn{border:1px solid #3a4d67;background:#1a2940;color:var(--text);padding:11px 13px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);border-color:var(--green);color:#062116}.blue{background:#25436c;border-color:#456da5}.danger{color:#ffc2c2;border-color:#70434b}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.daynav{display:flex;gap:8px;align-items:center}.daynav select{flex:1}
+.activity{padding:13px 0;border-top:1px solid var(--line)}.activity:first-of-type{border-top:0}
+.activity-head{display:flex;align-items:center;gap:10px}.emoji{font-size:21px;width:30px}.activity-head strong{flex:1;font-size:14px}
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.status button{border:1px solid #3a4d67;background:#1a2940;color:var(--text);padding:10px 7px;border-radius:10px;font-size:12px;font-weight:700}
+.status button.active{border-color:var(--green);background:#123b32;color:#a8f0d0}
+.weekgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.daydot{padding:8px 2px;text-align:center;background:#1b2940;border-radius:9px;font-size:11px;color:var(--muted);cursor:pointer}.daydot.done{background:#124032;color:#b7f3d8}.daydot.today{outline:1px solid var(--green)}
+.challenge{background:#1a2940;border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}.challenge.active{border-color:#3b8d70}.challenge h3{margin:0 0 5px}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.hidden{display:none!important}
+footer{text-align:center;color:#72839b;font-size:11px;padding:18px 0}
+@media(min-width:620px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>.card{margin:0}}
+</style>
+</head>
+<body><main>
+<header class="top">
+ <div class="eyebrow">YOUR PERSONAL DEVELOPMENT SYSTEM</div>
+ <h1>Fxu Consistency Tracker</h1>
+ <div class="sub">One tracker. Unlimited challenges. Your pace, your progress.</div>
+</header>
+
+<section class="card">
+ <div class="row"><h2 style="margin:0">Challenge manager</h2><span class="pill" id="challengeTotal">1 challenge</span></div>
+ <div id="challengeList"></div>
+ <div class="actions">
+  <button class="btn primary" id="newChallengeBtn">＋ Create new challenge</button>
+  <button class="btn" id="archiveToggle">Show archived</button>
+ </div>
+ <div id="createPanel" class="hidden" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+  <h3>Create a challenge</h3>
+  <label>Challenge name</label><input id="newName" maxlength="70" placeholder="e.g. 30-Day Consistency Challenge">
+  <label>Start date</label><input id="newStart" type="date">
+  <label>Duration</label><select id="newDuration"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option><option value="custom">Choose an end date</option></select>
+  <div id="customEndWrap" class="hidden"><label>End date</label><input id="newEnd" type="date"></div>
+  <div class="actions"><button class="btn primary" id="createChallenge">Create challenge</button><button class="btn" id="cancelCreate">Cancel</button></div>
+  <p class="note">A new challenge starts with a clean record book. Your previous challenges remain saved.</p>
+ </div>
+</section>
+
+<section class="card" id="dashboard">
+ <div class="row"><div><div class="small">CURRENT CHALLENGE</div><div class="big" id="dayCount">Day 1 / 30</div></div><span class="pill" id="challengeStatus">Active</span></div>
+ <div id="activeName" style="font-weight:700;margin-top:4px">30-Day Consistency Challenge</div>
+ <div class="progress"><div id="progressBar"></div></div>
+ <div class="row small"><span id="dateRange">14 Dec – 12 Jan</span><span id="percent">0%</span></div>
+ <div class="stats" style="margin-top:15px">
+  <div class="stat"><strong id="daysRecorded">0</strong><span>Days recorded</span></div>
+  <div class="stat"><strong id="activitiesDone">0</strong><span>Activities completed</span></div>
+  <div class="stat"><strong id="daysPerfect">0</strong><span>All 3 completed</span></div>
+ </div>
+</section>
+
+<section class="card" id="dailyCard">
+ <div class="row"><h2>Daily record</h2><span class="pill" id="selectedDayLabel">Day 1</span></div>
+ <div class="daynav"><button class="btn" id="prevDay">‹</button><select id="daySelect"></select><button class="btn" id="nextDay">›</button></div>
+ <div class="small" id="selectedDate" style="margin-top:8px"></div>
+ <div class="activity">
+  <div class="activity-head"><span class="emoji">📖</span><strong>1. Morning — Read your book</strong><span class="pill">Core</span></div><div class="small">Start whenever you wake up. No wake-up deadline.</div>
+  <div class="status" data-field="reading"><button data-value="Completed">Completed</button><button data-value="Partial">Partial</button><button data-value="Missed">Missed</button></div>
+  <label>Book / pages / what you learned</label><textarea id="readingNote" placeholder="A few words are enough..."></textarea>
+ </div>
+ <div class="activity">
+  <div class="activity-head"><span class="emoji">💻</span><strong>2. After reading — Practice</strong><span class="pill">Core</span></div><div class="small">30–60 minutes. You can continue into the afternoon.</div>
+  <div class="status" data-field="practice"><button data-value="Completed">Completed</button><button data-value="Partial">Partial</button><button data-value="Missed">Missed</button></div>
+  <label>What did you practise?</label><textarea id="practiceNote" placeholder="Skill, task, result..."></textarea>
+  <label>Practice duration</label><select id="practiceDuration"><option value="">Not recorded</option><option>30 minutes</option><option>45 minutes</option><option>1 hour</option><option>Other</option></select>
+ </div>
+ <div class="activity">
+  <div class="activity-head"><span class="emoji">🎧</span><strong>3. Evening / night — Tutorials</strong><span class="pill">Core</span></div><div class="small">2–3 hours maximum. Watching, practising, or both.</div>
+  <div class="status" data-field="tutorial"><button data-value="Completed">Completed</button><button data-value="Partial">Partial</button><button data-value="Missed">Missed</button></div>
+  <label>Tutorial / subject / what you learned</label><textarea id="tutorialNote" placeholder="What did you watch or practise?"></textarea>
+  <label>Session duration</label><select id="tutorialDuration"><option value="">Not recorded</option><option>Under 1 hour</option><option>1–2 hours</option><option>2 hours</option><option>2.5 hours</option><option>3 hours</option></select>
+  <label>Practised alongside tutorial?</label><select id="tutorialPractice"><option value="">Not recorded</option><option>Yes</option><option>No — watched only</option></select>
+ </div>
+ <div class="activity"><div class="activity-head"><span class="emoji">🎮</span><strong>4. Optional — Gaming / leisure</strong><span class="pill">No score</span></div>
+  <label>Did you play?</label><select id="gaming"><option value="">Not recorded</option><option>Yes</option><option>No</option></select>
+ </div>
+ <label>End-of-day reflection</label><textarea id="reflection" placeholder="What went well? What got in the way? What will you carry into tomorrow?"></textarea>
+ <div class="actions"><button class="btn primary" id="saveDay">Save daily record</button><button class="btn" id="clearDay">Clear this day</button></div>
+ <div class="small" id="saveMessage" aria-live="polite" style="margin-top:9px">Records save on this device when you tap Save.</div>
+</section>
+
+<section class="card" id="overviewCard"><h2>Challenge overview</h2><div class="weekgrid" id="dayGrid"></div><p class="note">Tap any day to open its record. A missed activity is still an honest record; it does not reset your challenge.</p></section>
+
+<section class="card" id="weeklyCard">
+ <h2>Weekly review</h2><label>Choose week</label><select id="weekSelect"></select>
+ <div class="stats" style="margin:12px 0"><div class="stat"><strong id="weekReading">0/7</strong><span>Reading</span></div><div class="stat"><strong id="weekPractice">0/7</strong><span>Practice</span></div><div class="stat"><strong id="weekTutorial">0/7</strong><span>Tutorials</span></div></div>
+ <label>Biggest achievement</label><textarea id="weekWin" placeholder="What are you proud of?"></textarea>
+ <label>Main challenge</label><textarea id="weekChallenge" placeholder="What made consistency difficult?"></textarea>
+ <label>Improvement for next week</label><textarea id="weekImprove" placeholder="One practical adjustment..."></textarea>
+ <button class="btn primary" id="saveWeek" style="margin-top:12px">Save weekly review</button>
+</section>
+
+<section class="card"><h2>Backup & reminders</h2>
+ <p class="note">Your records stay in this browser on this device. Export backups regularly. If you use the earlier version, export its records first, then import that JSON backup here to preserve your first challenge.</p>
+ <div class="actions"><button class="btn" id="exportData">Export all records</button><button class="btn" id="importButton">Import backup</button><input class="hidden" type="file" id="importFile" accept="application/json"></div>
+ <p class="note" style="margin-top:12px">No fixed-hour alarms by design. Use the sequence as your prompt: wake → read → practise → evening/night tutorials. Apple Reminders can hold flexible, untimed prompts.</p>
+ <div class="actions"><button class="btn danger" id="deleteAll">Delete all app data</button></div>
+</section>
+<footer>Fxu Consistency Tracker · Small steps. Honest records. Your pace.</footer>
+</main>
+<script>
+(()=>{
+const STORE='fxu-consistency-tracker-v2',OLD='consistency-tracker-v1';
+const $=id=>document.getElementById(id);
+const iso=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const fromISO=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=fromISO(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=s=>fromISO(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const full=s=>fromISO(s).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const blank=()=>({reading:'',practice:'',tutorial:'',readingNote:'',practiceNote:'',practiceDuration:'',tutorialNote:'',tutorialDuration:'',tutorialPractice:'',gaming:'',reflection:''});
+let state={challenges:[],activeId:null,showArchived:false},selectedDay=0;
+function makeId(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function load(){
+ try{const v=JSON.parse(localStorage.getItem(STORE)||'null');if(v&&Array.isArray(v.challenges))state=v;}catch(e){}
+ if(!state.challenges.length){
+  let legacy=null;try{legacy=JSON.parse(localStorage.getItem(OLD)||'null')}catch(e){}
+  const days={};if(legacy&&legacy.days){Object.entries(legacy.days).forEach(([k,v])=>{const i=Number(k.slice(1));if(Number.isFinite(i))days[String(i)]=v;});}
+  const start='2026-12-14',c={id:makeId(),name:'30-Day Consistency Challenge',start,duration:30,end:addDays(start,29),status:'active',days,weeks:legacy?.weeks||{},created:new Date().toISOString()};
+  state={challenges:[c],activeId:c.id,showArchived:false};saveState();
+ }
+ if(!state.challenges.some(c=>c.id===state.activeId))state.activeId=state.challenges.find(c=>c.status==='active')?.id||state.challenges[0]?.id;
+}
+function saveState(){localStorage.setItem(STORE,JSON.stringify(state))}
+function active(){return state.challenges.find(c=>c.id===state.activeId)||state.challenges[0]}
+function duration(c){return Math.max(1,Math.round((fromISO(c.end)-fromISO(c.start))/86400000)+1)}
+function getDay(c,i){return {...blank(),...(c.days[String(i)]||{})}}
+function dateLabel(s){return fmt(s)}
+function isComplete(c,i,f){return getDay(c,i)[f]==='Completed'}
+function completedCount(c,f){let n=0;for(let i=0;i<duration(c);i++)if(isComplete(c,i,f))n++;return n}
+function totalActivities(c){return ['reading','practice','tutorial'].reduce((a,f)=>a+completedCount(c,f),0)}
+function renderChallenges(){
+ const list=$('challengeList');list.innerHTML='';
+ const shown=state.challenges.filter(c=>state.showArchived?c.status==='completed':c.status==='active');
+ if(!shown.length)list.innerHTML='<p class="note">No '+(state.showArchived?'archived':'active')+' challenges yet.</p>';
+ shown.forEach(c=>{
+  const n=duration(c),recorded=Object.keys(c.days||{}).length,p=document.createElement('div');p.className='challenge'+(c.id===state.activeId?' active':'');
+  const status=c.status==='completed'?'Completed':'Active';
+  p.innerHTML=`<div class="row"><h3></h3><span class="pill">${status}</span></div><div class="small">${fmt(c.start)} – ${fmt(c.end)} · ${n} days · ${recorded} recorded</div><div class="actions"><button class="btn ${c.id===state.activeId?'primary':''}" data-action="open"> ${c.id===state.activeId?'Currently selected':'Open challenge'}</button>${c.status==='active'?'<button class="btn" data-action="finish">Mark complete</button>':'<button class="btn" data-action="reactivate">Reactivate</button>'}<button class="btn danger" data-action="delete">Delete</button></div>`;
+  p.querySelector('h3').textContent=c.name;
+  p.querySelector('[data-action=open]').onclick=()=>{state.activeId=c.id;selectedDay=0;saveState();renderAll()};
+  p.querySelector('[data-action=finish]').onclick=()=>{if(confirm('Mark this challenge as completed? Its records will be archived, not deleted.')){c.status='completed';if(state.activeId===c.id)state.activeId=state.challenges.find(x=>x.status==='active'&&x.id!==c.id)?.id||c.id;saveState();renderAll()}};
+  p.querySelector('[data-action=reactivate]').onclick=()=>{c.status='active';state.activeId=c.id;saveState();renderAll()};
+  p.querySelector('[data-action=delete]').onclick=()=>{if(confirm('Permanently delete this challenge and all its records? Export a backup first if you may need them.')){state.challenges=state.challenges.filter(x=>x.id!==c.id);if(!state.challenges.length){state.activeId=null;}else if(state.activeId===c.id)state.activeId=state.challenges.find(x=>x.status==='active')?.id||state.challenges[0].id;saveState();renderAll()}};
+  list.append(p);
+ });
+ $('challengeTotal').textContent=state.challenges.length+' challenge'+(state.challenges.length===1?'':'s');
+ $('archiveToggle').textContent=state.showArchived?'Show active':'Show archived';
+}
+function fillDay(){
+ const c=active();if(!c)return;const n=duration(c);selectedDay=Math.max(0,Math.min(selectedDay,n-1));
+ $('daySelect').innerHTML='';for(let i=0;i<n;i++){let o=document.createElement('option');o.value=i;o.textContent=`Day ${i+1} · ${fmt(addDays(c.start,i))}`;$('daySelect').append(o)}
+ const d=getDay(c,selectedDay);$('daySelect').value=selectedDay;$('selectedDayLabel').textContent='Day '+(selectedDay+1);$('selectedDate').textContent=full(addDays(c.start,selectedDay));
+ document.querySelectorAll('.status').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('active',d[g.dataset.field]===b.dataset.value)));
+ ['readingNote','practiceNote','practiceDuration','tutorialNote','tutorialDuration','tutorialPractice','gaming','reflection'].forEach(id=>$(id).value=d[id]||'');
+ $('saveMessage').textContent=c.days[String(selectedDay)]?'Saved record loaded.':'No record saved for this day yet.';
+}
+function renderDashboard(){
+ const c=active();if(!c)return;const n=duration(c),recorded=Object.keys(c.days||{}).length,done=totalActivities(c),perfect=Array.from({length:n},(_,i)=>['reading','practice','tutorial'].every(f=>isComplete(c,i,f))).filter(Boolean).length;
+ $('activeName').textContent=c.name;$('dayCount').textContent=n+'-Day Challenge';$('challengeStatus').textContent=c.status==='completed'?'Completed':'Active';
+ $('dateRange').textContent=fmt(c.start)+' – '+fmt(c.end);$('progressBar').style.width=Math.min(100,Math.round(recorded/n*100))+'%';$('percent').textContent=Math.round(recorded/n*100)+'%';
+ $('daysRecorded').textContent=recorded;$('activitiesDone').textContent=done;$('daysPerfect').textContent=perfect;
+ $('dailyCard').classList.toggle('hidden',c.status==='completed');$('overviewCard').classList.toggle('hidden',c.status==='completed');$('weeklyCard').classList.toggle('hidden',c.status==='completed');
+}
+function renderGrid(){
+ const c=active();if(!c)return;const n=duration(c);$('dayGrid').innerHTML='';
+ for(let i=0;i<n;i++){const d=getDay(c,i),all=['reading','practice','tutorial'].every(f=>d[f]==='Completed'),has=!!c.days[String(i)],el=document.createElement('div');el.className='daydot'+(all?' done':'')+(i===selectedDay?' today':'');el.innerHTML=`${i+1}<br>${all?'✓':has?'•':'–'}`;el.title='Day '+(i+1)+(has?' recorded':' not recorded');el.onclick=()=>{selectedDay=i;fillDay();renderGrid()};$('dayGrid').append(el)}
+}
+function renderWeek(){
+ const c=active();if(!c)return;const n=duration(c),weeks=Math.ceil(n/7),sel=Math.min(+$('weekSelect').value||0,weeks-1);$('weekSelect').innerHTML='';
+ for(let w=0;w<weeks;w++){const a=w*7+1,b=Math.min(n,a+6),o=document.createElement('option');o.value=w;o.textContent=`Week ${w+1} · Days ${a}–${b}`;$('weekSelect').append(o)}$('weekSelect').value=sel;
+ const start=sel*7,end=Math.min(start+7,n),len=end-start;
+ for(const [f,id] of [['reading','weekReading'],['practice','weekPractice'],['tutorial','weekTutorial']]){$(id).textContent=Array.from({length:len},(_,j)=>isComplete(c,start+j,f)?1:0).reduce((a,b)=>a+b,0)+'/'+len}
+ const r=c.weeks?.[sel]||{};$('weekWin').value=r.win||'';$('weekChallenge').value=r.challenge||'';$('weekImprove').value=r.improve||'';
+}
+function renderAll(){renderChallenges();renderDashboard();if(active()){fillDay();renderGrid();renderWeek()}else{$('dashboard').classList.add('hidden');$('dailyCard').classList.add('hidden');$('overviewCard').classList.add('hidden');$('weeklyCard').classList.add('hidden')}}
+function saveDay(){const c=active();if(!c||c.status==='completed')return;const d=getDay(c,selectedDay);document.querySelectorAll('.status').forEach(g=>d[g.dataset.field]=g.querySelector('button.active')?.dataset.value||'');['readingNote','practiceNote','practiceDuration','tutorialNote','tutorialDuration','tutorialPractice','gaming','reflection'].forEach(id=>d[id]=$(id).value);c.days[String(selectedDay)]=d;saveState();$('saveMessage').textContent='Daily record saved on this device ✓';renderDashboard();renderGrid();renderChallenges()}
+document.querySelectorAll('.status button').forEach(b=>b.onclick=()=>{const g=b.closest('.status');g.querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
+$('newChallengeBtn').onclick=()=>{$('createPanel').classList.toggle('hidden');$('newStart').value=iso(new Date());$('newName').focus()};
+$('cancelCreate').onclick=()=>$('createPanel').classList.add('hidden');
+$('newDuration').onchange=()=>{$('customEndWrap').classList.toggle('hidden',$('newDuration').value!=='custom')};
+$('createChallenge').onclick=()=>{
+ const name=$('newName').value.trim(),start=$('newStart').value,dur=$('newDuration').value;
+ if(!name||!start){alert('Add a challenge name and start date.');return}
+ let end;if(dur==='custom'){end=$('newEnd').value;if(!end||end<start){alert('Choose an end date on or after the start date.');return}}else end=addDays(start,Number(dur)-1);
+ const c={id:makeId(),name,start,end,duration:dur==='custom'?null:Number(dur),status:'active',days:{},weeks:{},created:new Date().toISOString()};
+ state.challenges.forEach(x=>{if(x.status==='active')x.status='completed'});state.challenges.push(c);state.activeId=c.id;selectedDay=0;saveState();$('createPanel').classList.add('hidden');$('newName').value='';renderAll();
+};
+$('archiveToggle').onclick=()=>{state.showArchived=!state.showArchived;renderChallenges()};
+$('daySelect').onchange=e=>{selectedDay=+e.target.value;fillDay();renderGrid()};
+$('prevDay').onclick=()=>{selectedDay=Math.max(0,selectedDay-1);fillDay();renderGrid()};
+$('nextDay').onclick=()=>{selectedDay=Math.min(duration(active())-1,selectedDay+1);fillDay();renderGrid()};
+$('saveDay').onclick=saveDay;
+$('clearDay').onclick=()=>{const c=active();if(confirm('Clear this day record?')){delete c.days[String(selectedDay)];saveState();fillDay();renderAll()}};
+$('weekSelect').onchange=renderWeek;
+$('saveWeek').onclick=()=>{const c=active(),w=+$('weekSelect').value;c.weeks[w]={win:$('weekWin').value,challenge:$('weekChallenge').value,improve:$('weekImprove').value};saveState();alert('Weekly review saved.')};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fxu-consistency-tracker-backup.json';a.click();URL.revokeObjectURL(url)};
+$('importButton').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(Array.isArray(x.challenges)){if(!confirm('Importing replaces the challenges currently stored in this app. Export your current data first. Continue?'))return;state=x;saveState();renderAll();alert('Backup restored.')}else if(x.days){const start='2026-12-14',c={id:makeId(),name:'Imported 30-Day Consistency Challenge',start,end:addDays(start,29),status:'completed',days:{},weeks:x.weeks||{},created:new Date().toISOString()};Object.entries(x.days).forEach(([k,v])=>{const i=Number(k.slice(1));if(Number.isFinite(i))c.days[String(i)]=v});state.challenges.push(c);state.activeId=c.id;saveState();renderAll();alert('Earlier 30-day records imported as an archived challenge.')}else throw Error('Unsupported backup')}catch(err){alert('Could not import this backup file.')}e.target.value=''};
+$('deleteAll').onclick=()=>{if(confirm('Delete every challenge and all records from this app on this device? This cannot be undone. Export a backup first if needed.')){state={challenges:[],activeId:null,showArchived:false};saveState();renderAll();$('dashboard').classList.add('hidden');$('dailyCard').classList.add('hidden');$('overviewCard').classList.add('hidden');$('weeklyCard').classList.add('hidden');$('challengeList').innerHTML='<p class="note">No challenges yet. Create your first challenge above.</p>'}};
+load();renderAll();
+})();
+</script></body></html>
